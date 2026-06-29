@@ -1,0 +1,1386 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New Neighbor Academy Community Map</title>
+  <style>
+    :root {
+      --ink: #26322f;
+      --muted: #65706c;
+      --paper: #fffaf1;
+      --surface: #ffffff;
+      --line: #dfd6c3;
+      --sage: #6a8f7a;
+      --teal: #2f807d;
+      --rose: #c76f6a;
+      --gold: #d69d35;
+      --blue: #537fa6;
+      --shadow: 0 18px 45px rgba(46, 55, 51, 0.16);
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 16% 12%, rgba(247, 197, 126, 0.28), transparent 28%),
+        linear-gradient(135deg, #fff6e8 0%, #f3efe2 48%, #e9f0e8 100%);
+      color: var(--ink);
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 20px clamp(16px, 3vw, 36px);
+      border-bottom: 1px solid rgba(117, 105, 84, 0.22);
+      background: rgba(255, 250, 241, 0.82);
+      backdrop-filter: blur(18px);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 220px;
+    }
+
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: #2f807d;
+      color: #fffaf1;
+      box-shadow: 0 10px 20px rgba(47, 128, 125, 0.22);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.15rem, 1.9vw, 1.65rem);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill-button {
+      border: 1px solid rgba(38, 50, 47, 0.14);
+      background: #fff;
+      color: var(--ink);
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(46, 55, 51, 0.08);
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .pill-button:hover,
+    .pill-button:focus-visible {
+      transform: translateY(-1px);
+      border-color: rgba(47, 128, 125, 0.46);
+      outline: none;
+    }
+
+    .pill-button.active {
+      background: #2f807d;
+      color: #fff;
+      border-color: #2f807d;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(295px, 365px) minmax(0, 1fr);
+      min-height: 0;
+    }
+
+    aside {
+      border-right: 1px solid rgba(117, 105, 84, 0.22);
+      background: rgba(255, 250, 241, 0.74);
+      padding: 18px;
+      max-height: calc(100vh - 89px);
+      overflow: auto;
+    }
+
+    .panel-block {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(117, 105, 84, 0.18);
+      border-radius: 8px;
+      padding: 14px;
+      box-shadow: 0 8px 20px rgba(46, 55, 51, 0.07);
+      margin-bottom: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .zip-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .zip-row .field {
+      margin-bottom: 0;
+    }
+
+    .zip-button {
+      border: 0;
+      background: var(--teal);
+      color: #fff;
+      border-radius: 8px;
+      min-height: 44px;
+      padding: 0 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .zip-button:hover,
+    .zip-button:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 4px rgba(47, 128, 125, 0.14);
+    }
+
+    .location-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      color: var(--muted);
+      background: #f4efe4;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 10px;
+      font-size: 0.84rem;
+      line-height: 1.35;
+    }
+
+    .location-note svg {
+      width: 17px;
+      height: 17px;
+      flex: 0 0 auto;
+      color: var(--teal);
+      margin-top: 1px;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    input,
+    select {
+      width: 100%;
+      border: 1px solid rgba(38, 50, 47, 0.18);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 8px;
+      min-height: 44px;
+      padding: 0 12px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 4px rgba(47, 128, 125, 0.14);
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .category {
+      border: 1px solid rgba(38, 50, 47, 0.13);
+      background: #fff;
+      border-radius: 8px;
+      padding: 10px;
+      cursor: pointer;
+      display: grid;
+      gap: 5px;
+      min-height: 76px;
+      text-align: left;
+      transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .category:hover,
+    .category:focus-visible {
+      transform: translateY(-1px);
+      outline: none;
+      border-color: rgba(47, 128, 125, 0.5);
+    }
+
+    .category.active {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(47, 128, 125, 0.13);
+    }
+
+    .category .dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--cat);
+    }
+
+    .category strong {
+      font-size: 0.9rem;
+      line-height: 1.15;
+    }
+
+    .category span {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .results-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 2px 9px;
+    }
+
+    .results-head h2 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0;
+    }
+
+    .count {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .resource-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .resource-card {
+      border: 1px solid rgba(38, 50, 47, 0.12);
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 8px;
+      padding: 13px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(46, 55, 51, 0.06);
+      transition: transform 160ms ease, border-color 160ms ease;
+      text-align: left;
+    }
+
+    .resource-card:hover,
+    .resource-card:focus-visible,
+    .resource-card.selected {
+      transform: translateY(-1px);
+      border-color: rgba(47, 128, 125, 0.54);
+      outline: none;
+    }
+
+    .resource-card h3 {
+      margin: 0 0 7px;
+      font-size: 0.99rem;
+      letter-spacing: 0;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+      color: var(--ink);
+      background: #f4efe4;
+      border-radius: 999px;
+      padding: 5px 8px;
+      line-height: 1;
+    }
+
+    .tag::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--tag-color);
+    }
+
+    .resource-card p {
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.38;
+      margin: 0;
+    }
+
+    .map-wrap {
+      position: relative;
+      min-height: calc(100vh - 89px);
+      height: calc(100vh - 89px);
+      align-self: start;
+      position: sticky;
+      top: 89px;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.48) 1px, transparent 1px) 0 0 / 54px 54px,
+        linear-gradient(rgba(255, 255, 255, 0.48) 1px, transparent 1px) 0 0 / 54px 54px,
+        #e7eee5;
+    }
+
+    .map-stage {
+      position: absolute;
+      inset: 24px;
+      border: 1px solid rgba(38, 50, 47, 0.14);
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, rgba(255, 250, 241, 0.92), rgba(233, 240, 232, 0.9)),
+        #f4f3ea;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .map-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .map-label {
+      font-size: 16px;
+      fill: rgba(38, 50, 47, 0.62);
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .neighborhood-label {
+      font-size: 12px;
+      fill: rgba(38, 50, 47, 0.48);
+      font-weight: 700;
+    }
+
+    .pin {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      width: 42px;
+      height: 42px;
+      transform: translate(-50%, -100%);
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      filter: drop-shadow(0 9px 9px rgba(38, 50, 47, 0.19));
+      transition: transform 160ms ease, opacity 160ms ease;
+    }
+
+    .pin.hidden {
+      opacity: 0.18;
+      pointer-events: none;
+    }
+
+    .pin:hover,
+    .pin:focus-visible,
+    .pin.selected {
+      transform: translate(-50%, -100%) scale(1.14);
+      outline: none;
+      z-index: 4;
+    }
+
+    .pin-shape {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--pin-color);
+      clip-path: path("M21 2 C31 2 39 10 39 20 C39 31 27 39 21 41 C15 39 3 31 3 20 C3 10 11 2 21 2 Z");
+    }
+
+    .pin svg {
+      width: 20px;
+      height: 20px;
+      stroke-width: 2.5;
+    }
+
+    .details {
+      position: absolute;
+      right: 18px;
+      bottom: 18px;
+      width: min(390px, calc(100% - 36px));
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(38, 50, 47, 0.14);
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      z-index: 6;
+    }
+
+    .details h2 {
+      margin: 0 28px 8px 0;
+      font-size: 1.3rem;
+      letter-spacing: 0;
+    }
+
+    .details p {
+      color: var(--muted);
+      line-height: 1.45;
+      margin: 8px 0;
+    }
+
+    .detail-grid {
+      display: grid;
+      gap: 8px;
+      margin: 12px 0 14px;
+      font-size: 0.9rem;
+    }
+
+    .detail-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      color: var(--ink);
+    }
+
+    .detail-line svg {
+      flex: 0 0 auto;
+      width: 17px;
+      height: 17px;
+      color: var(--teal);
+      margin-top: 2px;
+    }
+
+    .close-detail {
+      position: absolute;
+      top: 11px;
+      right: 11px;
+      width: 34px;
+      height: 34px;
+      border: 1px solid rgba(38, 50, 47, 0.14);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .detail-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .primary-link,
+    .secondary-link {
+      min-height: 40px;
+      padding: 0 13px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .primary-link {
+      background: var(--teal);
+      color: #fff;
+    }
+
+    .secondary-link {
+      border: 1px solid rgba(38, 50, 47, 0.14);
+      color: var(--ink);
+      background: #fff;
+    }
+
+    .empty {
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.76);
+      border: 1px dashed rgba(38, 50, 47, 0.18);
+      border-radius: 8px;
+      padding: 16px;
+      line-height: 1.4;
+    }
+
+    .mobile-toggle {
+      display: none;
+    }
+
+    @media (max-width: 880px) {
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .header-actions {
+        justify-content: flex-start;
+      }
+
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        order: 2;
+        border-right: 0;
+        border-bottom: 1px solid rgba(117, 105, 84, 0.22);
+        max-height: none;
+      }
+
+      .mobile-toggle {
+        display: inline-flex;
+      }
+
+      aside.collapsed .panel-block,
+      aside.collapsed .results-head,
+      aside.collapsed .resource-list,
+      aside.collapsed .empty {
+        display: none;
+      }
+
+      .map-wrap {
+        order: 1;
+        min-height: 620px;
+        height: 620px;
+        position: relative;
+        top: auto;
+      }
+
+      .map-stage {
+        inset: 12px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .brand {
+        min-width: 0;
+      }
+
+      .brand-mark {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+      }
+
+      .category-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .zip-row {
+        grid-template-columns: 1fr;
+      }
+
+      .map-wrap {
+        min-height: 590px;
+        height: 590px;
+      }
+
+      .pin {
+        width: 36px;
+        height: 36px;
+      }
+
+      .pin-shape {
+        width: 36px;
+        height: 36px;
+      }
+
+      .details {
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        width: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand" aria-label="New Neighbor Academy">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5"></path>
+            <path d="M5.5 9.5V21h13V9.5"></path>
+            <path d="M9 21v-6h6v6"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>New Neighbor Academy</h1>
+          <p>Community resource map</p>
+        </div>
+      </div>
+      <div class="header-actions" aria-label="Map actions">
+        <button class="pill-button active" id="nearMeButton" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4"></path><path d="M12 18v4"></path><path d="M2 12h4"></path><path d="M18 12h4"></path><circle cx="12" cy="12" r="4"></circle></svg>
+          Near Newark
+        </button>
+        <button class="pill-button" id="resetButton" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 3v6h6"></path></svg>
+          Reset
+        </button>
+        <button class="pill-button mobile-toggle" id="toggleFilters" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7"></path><path d="M4 10V3"></path><path d="M12 21v-9"></path><path d="M12 8V3"></path><path d="M20 21v-5"></path><path d="M20 12V3"></path><path d="M2 14h4"></path><path d="M10 8h4"></path><path d="M18 16h4"></path></svg>
+          Filters
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <aside id="sidebar">
+        <section class="panel-block" aria-label="Find resources">
+          <form class="zip-row" id="zipForm">
+            <div class="field">
+              <label for="zipInput">Find resources near ZIP code</label>
+              <input id="zipInput" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="Enter 5-digit ZIP">
+            </div>
+            <button class="zip-button" type="submit">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4"></path><path d="M12 18v4"></path><path d="M2 12h4"></path><path d="M18 12h4"></path><circle cx="12" cy="12" r="4"></circle></svg>
+              Find
+            </button>
+          </form>
+          <div class="location-note" id="zipStatus" aria-live="polite">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            <span>Enter any U.S. ZIP code to find the closest resources to your town.</span>
+          </div>
+          <div class="field">
+            <label for="searchInput">Search by need or name</label>
+            <input id="searchInput" type="search" placeholder="Food, legal help, English class">
+          </div>
+          <div class="field">
+            <label for="areaSelect">New Jersey area</label>
+            <select id="areaSelect">
+              <option value="all">All New Jersey</option>
+              <option value="Newark Metro">Newark Metro</option>
+              <option value="North Jersey">North Jersey</option>
+              <option value="Central Jersey">Central Jersey</option>
+              <option value="Jersey Shore">Jersey Shore</option>
+              <option value="South Jersey">South Jersey</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="panel-block" aria-label="Resource categories">
+          <label>Resource type</label>
+          <div class="category-grid" id="categoryGrid"></div>
+        </section>
+
+        <div class="results-head">
+          <h2>Places nearby</h2>
+          <span class="count" id="resultCount">0 shown</span>
+        </div>
+        <div class="resource-list" id="resourceList"></div>
+      </aside>
+
+      <section class="map-wrap" aria-label="Interactive community map">
+        <div class="map-stage" id="mapStage">
+          <svg class="map-art" viewBox="0 0 1000 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="park" x1="0" x2="1">
+                <stop offset="0" stop-color="#b7d3b5"></stop>
+                <stop offset="1" stop-color="#d8e6c2"></stop>
+              </linearGradient>
+              <linearGradient id="water" x1="0" x2="1">
+                <stop offset="0" stop-color="#a7cadd"></stop>
+                <stop offset="1" stop-color="#cbe3e7"></stop>
+              </linearGradient>
+            </defs>
+            <path d="M0 565 C165 525 233 627 374 584 C525 538 626 598 746 556 C849 520 903 542 1000 504 V720 H0 Z" fill="url(#water)" opacity="0.85"></path>
+            <path d="M44 118 C141 35 244 80 316 150 C378 210 453 187 530 128 C605 71 730 73 787 170 C839 257 912 281 1000 252 V0 H0 Z" fill="url(#park)" opacity="0.74"></path>
+            <path d="M95 0 L245 720" stroke="#d7cbb7" stroke-width="26" opacity="0.8"></path>
+            <path d="M0 364 C173 320 262 399 426 350 C590 302 701 334 1000 270" stroke="#d7cbb7" stroke-width="24" fill="none" opacity="0.8"></path>
+            <path d="M428 0 C472 158 421 281 500 401 C570 508 669 558 727 720" stroke="#d7cbb7" stroke-width="22" fill="none" opacity="0.82"></path>
+            <path d="M0 232 H1000" stroke="#eadfcc" stroke-width="10" stroke-dasharray="38 22" opacity="0.9"></path>
+            <path d="M0 481 H1000" stroke="#eadfcc" stroke-width="10" stroke-dasharray="38 22" opacity="0.88"></path>
+            <path d="M642 0 V720" stroke="#eadfcc" stroke-width="10" stroke-dasharray="34 24" opacity="0.85"></path>
+            <path d="M288 0 V720" stroke="#eadfcc" stroke-width="10" stroke-dasharray="34 24" opacity="0.8"></path>
+            <g opacity="0.58" fill="#f7efe1" stroke="#d6c9b3" stroke-width="3">
+              <rect x="116" y="184" width="74" height="54" rx="5"></rect>
+              <rect x="220" y="278" width="96" height="63" rx="5"></rect>
+              <rect x="359" y="214" width="89" height="60" rx="5"></rect>
+              <rect x="566" y="154" width="116" height="72" rx="5"></rect>
+              <rect x="737" y="332" width="105" height="70" rx="5"></rect>
+              <rect x="463" y="485" width="110" height="67" rx="5"></rect>
+              <rect x="161" y="512" width="88" height="58" rx="5"></rect>
+              <rect x="782" y="117" width="82" height="57" rx="5"></rect>
+            </g>
+            <text x="92" y="84" class="map-label">North Jersey</text>
+            <text x="682" y="224" class="map-label">Newark Metro</text>
+            <text x="94" y="444" class="map-label">Central Jersey</text>
+            <text x="394" y="647" class="map-label">South Jersey</text>
+            <text x="751" y="596" class="map-label">Jersey Shore</text>
+            <text x="376" y="384" class="neighborhood-label">NJ Transit corridor</text>
+            <text x="707" y="498" class="neighborhood-label">Coastal access</text>
+          </svg>
+          <div id="pinsLayer"></div>
+          <article class="details" id="detailsPanel" aria-live="polite"></article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const categories = {
+      food: { label: "Food", hint: "Pantries and meals", color: "#c76f6a", icon: "heart" },
+      health: { label: "Health", hint: "Clinics and wellness", color: "#2f807d", icon: "plus" },
+      legal: { label: "Legal", hint: "Rights and paperwork", color: "#537fa6", icon: "file" },
+      learning: { label: "Learning", hint: "ESL, tutoring, job skills", color: "#d69d35", icon: "book" },
+      family: { label: "Family", hint: "Childcare and clothing", color: "#8a6cae", icon: "users" },
+      housing: { label: "Housing", hint: "Shelter and utilities", color: "#6a8f7a", icon: "home" }
+    };
+
+    const resources = [
+      {
+        id: "nj-211",
+        name: "NJ 211",
+        category: "housing",
+        neighborhood: "Newark Metro",
+        address: "Statewide phone and online referral service",
+        hours: "24/7 referral line",
+        phone: "2-1-1",
+        website: "https://www.nj211.org/",
+        languages: "Multiple languages available",
+        summary: "Statewide help finding shelter, food, utility assistance, health care, transportation, and other urgent community resources.",
+        x: "64%",
+        y: "34%",
+        lat: 40.2206,
+        lng: -74.7597
+      },
+      {
+        id: "la-casa-de-don-pedro",
+        name: "La Casa de Don Pedro",
+        category: "family",
+        neighborhood: "Newark Metro",
+        address: "75 Park Avenue, Newark, NJ",
+        hours: "Call or check website to confirm hours",
+        phone: "(973) 482-8312",
+        website: "https://www.lacasanwk.org/",
+        languages: "English, Spanish",
+        summary: "Newark-based family support, early childhood, housing, youth, health, and community development services.",
+        x: "69%",
+        y: "39%",
+        lat: 40.7484,
+        lng: -74.1796
+      },
+      {
+        id: "ironbound-community-corporation",
+        name: "Ironbound Community Corporation",
+        category: "family",
+        neighborhood: "Newark Metro",
+        address: "317 Elm Street, Newark, NJ",
+        hours: "Call or check website to confirm hours",
+        phone: "(973) 589-3353",
+        website: "https://ironboundcc.org/",
+        languages: "English, Spanish, Portuguese",
+        summary: "Community programs, family support, environmental justice, advocacy, and services for Newark residents.",
+        x: "72%",
+        y: "45%",
+        lat: 40.7180,
+        lng: -74.1580
+      },
+      {
+        id: "community-foodbank-nj",
+        name: "Community FoodBank of New Jersey",
+        category: "food",
+        neighborhood: "Newark Metro",
+        address: "31 Evans Terminal, Hillside, NJ",
+        hours: "Call or check website to find food assistance",
+        phone: "(908) 355-3663",
+        website: "https://cfbnj.org/",
+        languages: "English, Spanish",
+        summary: "Large statewide food bank connecting neighbors with partner pantries, meals, SNAP outreach, and nutrition support.",
+        x: "61%",
+        y: "48%",
+        lat: 40.6970,
+        lng: -74.2240
+      },
+      {
+        id: "make-the-road-nj",
+        name: "Make the Road New Jersey",
+        category: "legal",
+        neighborhood: "Newark Metro",
+        address: "42 Broad Street, Elizabeth, NJ",
+        hours: "Call or check website to confirm intake",
+        phone: "(908) 368-1196",
+        website: "https://maketheroadnj.org/",
+        languages: "English, Spanish",
+        summary: "Immigrant and working-family support, legal services, adult education, organizing, and policy advocacy.",
+        x: "58%",
+        y: "39%",
+        lat: 40.6639,
+        lng: -74.2107
+      },
+      {
+        id: "legal-services-nj",
+        name: "Legal Services of New Jersey",
+        category: "legal",
+        neighborhood: "Central Jersey",
+        address: "100 Metroplex Drive, Edison, NJ",
+        hours: "Call or apply online for legal help",
+        phone: "(732) 572-9100",
+        website: "https://www.lsnj.org/",
+        languages: "English, Spanish",
+        summary: "Civil legal help and referrals for low-income New Jersey residents, including housing, benefits, family, and consumer issues.",
+        x: "45%",
+        y: "47%",
+        lat: 40.5347,
+        lng: -74.3654
+      },
+      {
+        id: "zufall-health-dover",
+        name: "Zufall Health Center",
+        category: "health",
+        neighborhood: "North Jersey",
+        address: "18 West Blackwell Street, Dover, NJ",
+        hours: "Call or check website to confirm appointments",
+        phone: "(973) 328-9100",
+        website: "https://www.zufallhealth.org/",
+        languages: "English, Spanish",
+        summary: "Federally qualified health center offering primary care, dental care, behavioral health, and enabling services.",
+        x: "24%",
+        y: "21%",
+        lat: 40.8835,
+        lng: -74.5582
+      },
+      {
+        id: "wind-of-the-spirit",
+        name: "Wind of the Spirit Immigrant Resource Center",
+        category: "legal",
+        neighborhood: "North Jersey",
+        address: "120 Speedwell Avenue, Morristown, NJ",
+        hours: "Call or check website to confirm programs",
+        phone: "(973) 538-2035",
+        website: "https://www.windofthespirit.net/",
+        languages: "English, Spanish",
+        summary: "Immigrant resource center supporting advocacy, education, leadership development, and community navigation.",
+        x: "31%",
+        y: "28%",
+        lat: 40.7968,
+        lng: -74.4815
+      },
+      {
+        id: "bergen-volunteer-medical",
+        name: "Bergen Volunteer Medical Initiative",
+        category: "health",
+        neighborhood: "North Jersey",
+        address: "241 Moore Street, Hackensack, NJ",
+        hours: "Call or check website to confirm eligibility",
+        phone: "(201) 342-2478",
+        website: "https://www.bvmi.org/",
+        languages: "English, Spanish",
+        summary: "Health care access for working, low-income Bergen County residents who are uninsured or underinsured.",
+        x: "19%",
+        y: "31%",
+        lat: 40.8859,
+        lng: -74.0435
+      },
+      {
+        id: "henry-j-austin-health",
+        name: "Henry J. Austin Health Center",
+        category: "health",
+        neighborhood: "Central Jersey",
+        address: "321 North Warren Street, Trenton, NJ",
+        hours: "Call or check website to confirm appointments",
+        phone: "(609) 278-5900",
+        website: "https://henryjaustin.org/",
+        languages: "English, Spanish",
+        summary: "Community health center offering primary care, dental, behavioral health, pediatrics, and support services.",
+        x: "39%",
+        y: "56%",
+        lat: 40.2241,
+        lng: -74.7654
+      },
+      {
+        id: "catholic-charities-trenton",
+        name: "Catholic Charities, Diocese of Trenton",
+        category: "family",
+        neighborhood: "Central Jersey",
+        address: "383 West State Street, Trenton, NJ",
+        hours: "Call or check website for program hours",
+        phone: "(800) 360-7711",
+        website: "https://www.catholiccharitiestrenton.org/",
+        languages: "English, Spanish",
+        summary: "Family, housing, mental health, domestic violence, immigration-related, and basic-needs support programs.",
+        x: "53%",
+        y: "55%",
+        lat: 40.2185,
+        lng: -74.7720
+      },
+      {
+        id: "newark-one-stop",
+        name: "Newark One-Stop Career Center",
+        category: "learning",
+        neighborhood: "Newark Metro",
+        address: "990 Broad Street, Newark, NJ",
+        hours: "Call or check website to confirm hours",
+        phone: "(973) 648-3370",
+        website: "https://www.nj.gov/labor/career-services/",
+        languages: "English, Spanish",
+        summary: "Employment, training, resume, unemployment, and workforce support through New Jersey career services.",
+        x: "75%",
+        y: "31%",
+        lat: 40.7350,
+        lng: -74.1724
+      },
+      {
+        id: "fulfill-foodbank",
+        name: "Fulfill FoodBank",
+        category: "food",
+        neighborhood: "Jersey Shore",
+        address: "3300 Route 66, Neptune, NJ",
+        hours: "Call or check website to find food assistance",
+        phone: "(732) 918-2600",
+        website: "https://fulfillnj.org/",
+        languages: "English, Spanish",
+        summary: "Food assistance and support services for Monmouth and Ocean County residents through pantry partners and programs.",
+        x: "78%",
+        y: "59%",
+        lat: 40.2104,
+        lng: -74.0476
+      },
+      {
+        id: "ocean-health-initiatives",
+        name: "Ocean Health Initiatives",
+        category: "health",
+        neighborhood: "Jersey Shore",
+        address: "10 Stockton Drive, Toms River, NJ",
+        hours: "Call or check website to confirm appointments",
+        phone: "(732) 363-6655",
+        website: "https://ohinj.org/",
+        languages: "English, Spanish",
+        summary: "Community health care, dental care, behavioral health, pediatrics, women's health, and enabling services.",
+        x: "84%",
+        y: "67%",
+        lat: 39.9606,
+        lng: -74.1746
+      },
+      {
+        id: "food-bank-south-jersey",
+        name: "Food Bank of South Jersey",
+        category: "food",
+        neighborhood: "South Jersey",
+        address: "1501 John Tipton Boulevard, Pennsauken, NJ",
+        hours: "Call or check website to find food assistance",
+        phone: "(856) 662-4884",
+        website: "https://foodbanksj.org/",
+        languages: "English, Spanish",
+        summary: "Food distribution, nutrition education, and partner pantry support for Camden, Burlington, Gloucester, and Salem counties.",
+        x: "41%",
+        y: "73%",
+        lat: 39.9695,
+        lng: -75.0691
+      },
+      {
+        id: "catholic-charities-camden",
+        name: "Catholic Charities, Diocese of Camden",
+        category: "family",
+        neighborhood: "South Jersey",
+        address: "1845 Haddon Avenue, Camden, NJ",
+        hours: "Call or check website for program hours",
+        phone: "(856) 342-4100",
+        website: "https://catholiccharitiescamden.org/",
+        languages: "English, Spanish",
+        summary: "Case management, immigration and refugee support, counseling, housing support, and emergency assistance.",
+        x: "52%",
+        y: "80%",
+        lat: 39.9379,
+        lng: -75.1163
+      },
+      {
+        id: "atlantic-cape-family-support",
+        name: "Center for Family Services",
+        category: "housing",
+        neighborhood: "South Jersey",
+        address: "584 Benson Street, Camden, NJ",
+        hours: "Call or check website for program hours",
+        phone: "(877) 922-2377",
+        website: "https://www.centerffs.org/",
+        languages: "English, Spanish",
+        summary: "Family support, housing, counseling, victim services, youth programs, and community-based assistance.",
+        x: "58%",
+        y: "70%",
+        lat: 39.9357,
+        lng: -75.1054
+      }
+    ];
+
+    const state = {
+      query: "",
+      area: "all",
+      category: "all",
+      zip: "",
+      zipMessage: "Enter any U.S. ZIP code to find the closest resources to your town.",
+      selectedId: resources[0].id,
+      userLocation: null,
+      zipLoading: false
+    };
+
+    function haversineMiles(lat1, lng1, lat2, lng2) {
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const earthRadiusMiles = 3958.8;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return earthRadiusMiles * c;
+    }
+
+    async function lookupZip(zip) {
+      const response = await fetch(`https://api.zippopotam.us/us/${zip}`);
+      if (!response.ok) {
+        throw new Error("ZIP not found");
+      }
+      const data = await response.json();
+      const place = data.places[0];
+      return {
+        town: place["place name"],
+        state: place["state abbreviation"],
+        lat: Number(place.latitude),
+        lng: Number(place.longitude)
+      };
+    }
+
+    const iconPaths = {
+      heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"></path>',
+      plus: '<path d="M12 5v14"></path><path d="M5 12h14"></path>',
+      file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"></path><path d="M14 2v6h6"></path><path d="M8 13h8"></path><path d="M8 17h6"></path>',
+      book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5Z"></path>',
+      users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path>',
+      home: '<path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path><path d="M9 21v-7h6v7"></path>'
+    };
+
+    const categoryGrid = document.querySelector("#categoryGrid");
+    const resourceList = document.querySelector("#resourceList");
+    const pinsLayer = document.querySelector("#pinsLayer");
+    const detailsPanel = document.querySelector("#detailsPanel");
+    const resultCount = document.querySelector("#resultCount");
+    const zipForm = document.querySelector("#zipForm");
+    const zipInput = document.querySelector("#zipInput");
+    const zipStatus = document.querySelector("#zipStatus span");
+    const searchInput = document.querySelector("#searchInput");
+    const areaSelect = document.querySelector("#areaSelect");
+    const resetButton = document.querySelector("#resetButton");
+    const nearMeButton = document.querySelector("#nearMeButton");
+    const toggleFilters = document.querySelector("#toggleFilters");
+    const sidebar = document.querySelector("#sidebar");
+
+    function svgIcon(name) {
+      return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[name]}</svg>`;
+    }
+
+    function matches(resource) {
+      const haystack = [
+        resource.name,
+        resource.summary,
+        resource.neighborhood,
+        resource.address,
+        categories[resource.category].label,
+        resource.languages
+      ].join(" ").toLowerCase();
+
+      return (state.category === "all" || resource.category === state.category)
+        && (state.area === "all" || resource.neighborhood === state.area)
+        && (!state.query || haystack.includes(state.query.toLowerCase()));
+    }
+
+    function withDistance(resource) {
+      if (!state.userLocation) return { ...resource, distanceMiles: null };
+      const distanceMiles = haversineMiles(
+        state.userLocation.lat,
+        state.userLocation.lng,
+        resource.lat,
+        resource.lng
+      );
+      return { ...resource, distanceMiles };
+    }
+
+    function visibleResources() {
+      const list = resources.filter(matches).map(withDistance);
+      if (state.userLocation) {
+        list.sort((a, b) => a.distanceMiles - b.distanceMiles);
+      }
+      return list;
+    }
+
+    function chooseFirstVisibleResource() {
+      const firstMatch = visibleResources()[0];
+      state.selectedId = firstMatch ? firstMatch.id : null;
+    }
+
+    function selectResource(id) {
+      state.selectedId = id;
+      render();
+    }
+
+    async function applyZip(zip) {
+      const normalized = zip.replace(/\D/g, "").slice(0, 5);
+      state.zip = normalized;
+      zipInput.value = normalized;
+
+      if (normalized.length !== 5) {
+        state.zipMessage = "Enter a 5-digit ZIP code to see nearby community resources.";
+        state.userLocation = null;
+        render();
+        return;
+      }
+
+      state.zipLoading = true;
+      state.zipMessage = `Looking up ${normalized}...`;
+      render();
+
+      try {
+        const place = await lookupZip(normalized);
+        state.userLocation = { lat: place.lat, lng: place.lng, label: `${place.town}, ${place.state}` };
+        state.area = "all";
+        areaSelect.value = "all";
+
+        const nearestDistance = Math.min(...resources.map((r) => haversineMiles(place.lat, place.lng, r.lat, r.lng)));
+        if (nearestDistance > 75) {
+          state.zipMessage = `${place.town}, ${place.state} is ${nearestDistance.toFixed(0)} miles from the nearest listed resource. This directory currently focuses on New Jersey — showing the closest matches anyway.`;
+        } else {
+          state.zipMessage = `Showing resources closest to ${place.town}, ${place.state} (ZIP ${normalized}).`;
+        }
+      } catch (error) {
+        state.userLocation = null;
+        state.zipMessage = `Couldn't find ZIP ${normalized}. Double check the code and try again.`;
+      } finally {
+        state.zipLoading = false;
+        chooseFirstVisibleResource();
+        render();
+      }
+    }
+
+    function renderCategories() {
+      const allActive = state.category === "all" ? " active" : "";
+      categoryGrid.innerHTML = `
+        <button class="category${allActive}" type="button" data-category="all" style="--cat:#2f807d">
+          <span class="dot"></span>
+          <strong>All resources</strong>
+          <span>Show everything</span>
+        </button>
+        ${Object.entries(categories).map(([key, cat]) => `
+          <button class="category${state.category === key ? " active" : ""}" type="button" data-category="${key}" style="--cat:${cat.color}">
+            <span class="dot"></span>
+            <strong>${cat.label}</strong>
+            <span>${cat.hint}</span>
+          </button>
+        `).join("")}
+      `;
+
+      categoryGrid.querySelectorAll("button").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.category = button.dataset.category;
+          const firstMatch = visibleResources()[0];
+          state.selectedId = firstMatch ? firstMatch.id : null;
+          render();
+        });
+      });
+    }
+
+    function renderPins(list) {
+      pinsLayer.innerHTML = resources.map((resource) => {
+        const cat = categories[resource.category];
+        const isVisible = list.some((item) => item.id === resource.id);
+        const selected = resource.id === state.selectedId;
+        return `
+          <button class="pin${isVisible ? "" : " hidden"}${selected ? " selected" : ""}" type="button"
+            data-id="${resource.id}" style="--x:${resource.x}; --y:${resource.y}; --pin-color:${cat.color}"
+            aria-label="${resource.name}">
+            <span class="pin-shape">${svgIcon(cat.icon)}</span>
+          </button>
+        `;
+      }).join("");
+
+      pinsLayer.querySelectorAll(".pin").forEach((pin) => {
+        pin.addEventListener("click", () => selectResource(pin.dataset.id));
+      });
+    }
+
+    function renderList(list) {
+      resultCount.textContent = `${list.length} shown`;
+      if (!list.length) {
+        resourceList.innerHTML = `<div class="empty">No matching places yet. Try a broader search, a different ZIP code, or choose all areas.</div>`;
+        return;
+      }
+
+      resourceList.innerHTML = list.map((resource) => {
+        const cat = categories[resource.category];
+        const distanceTag = resource.distanceMiles != null
+          ? `<span class="tag" style="--tag-color:#2f807d">${resource.distanceMiles < 0.1 ? "<0.1" : resource.distanceMiles.toFixed(1)} mi away</span>`
+          : "";
+        return `
+          <button class="resource-card${resource.id === state.selectedId ? " selected" : ""}" type="button" data-id="${resource.id}">
+            <h3>${resource.name}</h3>
+            <div class="tag-row">
+              <span class="tag" style="--tag-color:${cat.color}">${cat.label}</span>
+              <span class="tag" style="--tag-color:#6a8f7a">${resource.neighborhood}</span>
+              ${distanceTag}
+            </div>
+            <p>${resource.summary}</p>
+          </button>
+        `;
+      }).join("");
+
+      resourceList.querySelectorAll(".resource-card").forEach((card) => {
+        card.addEventListener("click", () => selectResource(card.dataset.id));
+      });
+    }
+
+    function renderDetails(list) {
+      const selected = list.find((resource) => resource.id === state.selectedId) || list[0];
+      if (!selected) {
+        detailsPanel.hidden = true;
+        return;
+      }
+
+      state.selectedId = selected.id;
+      const cat = categories[selected.category];
+      const distanceLine = selected.distanceMiles != null
+        ? `<div class="detail-line">${svgIcon("file")}<span>${selected.distanceMiles < 0.1 ? "Less than 0.1" : selected.distanceMiles.toFixed(1)} miles from ${state.userLocation.label}</span></div>`
+        : "";
+      detailsPanel.hidden = false;
+      detailsPanel.innerHTML = `
+        <button class="close-detail" type="button" aria-label="Close details">×</button>
+        <div class="tag-row">
+          <span class="tag" style="--tag-color:${cat.color}">${cat.label}</span>
+          <span class="tag" style="--tag-color:#6a8f7a">${selected.neighborhood}</span>
+        </div>
+        <h2>${selected.name}</h2>
+        <p>${selected.summary}</p>
+        <div class="detail-grid">
+          ${distanceLine}
+          <div class="detail-line">${svgIcon("home")}<span>${selected.address}</span></div>
+          <div class="detail-line">${svgIcon("plus")}<span>${selected.hours}</span></div>
+          <div class="detail-line">${svgIcon("users")}<span>${selected.languages}</span></div>
+        </div>
+        <div class="detail-actions">
+          <a class="primary-link" href="tel:${selected.phone.replace(/[^0-9]/g, "")}">${svgIcon("plus")} Call ${selected.phone}</a>
+          <a class="secondary-link" href="${selected.website}" target="_blank" rel="noreferrer">${svgIcon("book")} Website</a>
+          <a class="secondary-link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selected.name + " " + selected.address)}" target="_blank" rel="noreferrer">${svgIcon("file")} Directions</a>
+        </div>
+      `;
+
+      detailsPanel.querySelector(".close-detail").addEventListener("click", () => {
+        detailsPanel.hidden = true;
+      });
+    }
+
+    function render() {
+      const list = visibleResources();
+      renderCategories();
+      renderPins(list);
+      renderList(list);
+      renderDetails(list);
+      zipStatus.textContent = state.zipMessage;
+      nearMeButton.classList.toggle("active", Boolean(state.userLocation) && state.userLocation.label.includes("Newark"));
+    }
+
+    zipInput.addEventListener("input", (event) => {
+      event.target.value = event.target.value.replace(/\D/g, "").slice(0, 5);
+    });
+
+    zipForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      applyZip(zipInput.value);
+    });
+
+    searchInput.addEventListener("input", (event) => {
+      state.query = event.target.value.trim();
+      chooseFirstVisibleResource();
+      render();
+    });
+
+    areaSelect.addEventListener("change", (event) => {
+      state.area = event.target.value;
+      state.zip = "";
+      state.userLocation = null;
+      zipInput.value = "";
+      state.zipMessage = event.target.value === "all"
+        ? "Showing resources across every neighborhood."
+        : `Showing resources in ${event.target.value}.`;
+      chooseFirstVisibleResource();
+      render();
+    });
+
+    resetButton.addEventListener("click", () => {
+      state.query = "";
+      state.area = "all";
+      state.category = "all";
+      state.zip = "";
+      state.userLocation = null;
+      state.zipMessage = "Enter any U.S. ZIP code to find the closest resources to your town.";
+      state.selectedId = resources[0].id;
+      zipInput.value = "";
+      searchInput.value = "";
+      areaSelect.value = "all";
+      render();
+    });
+
+    nearMeButton.addEventListener("click", () => {
+      applyZip("07102");
+    });
+
+    toggleFilters.addEventListener("click", () => {
+      sidebar.classList.toggle("collapsed");
+    });
+
+    render();
+  </script>
+</body>
+</html>
